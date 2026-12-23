@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Denn's Erinnerung – erinnert, bis du bestätigst</title>
+<meta name="description" content="Denn's Erinnerung ist eine Erinnerungs-App für Android mit Nachhaken, Wochentagen, Kalender-Regeln und drei Knöpfen direkt in der Benachrichtigung.">
+<link rel="icon" href="logo.png" type="image/png">
+<style>
+  :root{--bg:#05060d;--glass:rgba(24,26,43,.7);--line:rgba(255,255,255,.12);--text:#f5f6fd;--muted:#a3a7cb;--cyan:#22d3ee;--violet:#8b5cf6;--pink:#ec4899}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:radial-gradient(ellipse at 0% 100%,#0b2e36 0,transparent 55%),radial-gradient(ellipse at 100% 0%,#261b4b 0,transparent 55%),var(--bg);background-attachment:fixed;color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  a{color:var(--cyan)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  header{display:flex;align-items:center;gap:12px;padding:20px 0}
+  header img{width:56px;height:56px}
+  .brand{font-weight:900;letter-spacing:.09em;text-transform:uppercase}
+  .brand span{font-weight:300;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;margin-left:.3em}
+  nav{margin-left:auto;display:flex;gap:18px;font-size:15px}
+  nav a{color:var(--muted);text-decoration:none}
+  nav a:hover{color:var(--text)}
+  .hero{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;padding:56px 0 40px}
+  .hero img{width:min(100%,400px);justify-self:center;filter:drop-shadow(0 0 24px rgba(139,92,246,.35))}
+  h1{font-size:clamp(32px,5vw,52px);line-height:1.1;margin:0 0 16px}
+  .grad{background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{color:var(--muted);font-size:18px;margin:0 0 24px}
+  .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--cyan);margin-bottom:18px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:999px;font-weight:700;text-decoration:none;color:#fff;background:linear-gradient(90deg,#0e9db5,#7c4deb,#d6337f)}
+  .btn.ghost{background:var(--glass);border:1px solid var(--line)}
+  .btns{display:flex;flex-wrap:wrap;gap:12px}
+  section{padding:40px 0}
+  h2{font-size:28px;margin:0 0 8px;display:flex;align-items:center;gap:12px}
+  h2 .ic{width:36px;height:36px}
+  .sub{color:var(--muted);margin:0 0 24px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .card{background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:20px}
+  .card h3{margin:0 0 8px;font-size:18px;display:flex;align-items:center;gap:10px}
+  .card h3 .ic{width:30px;height:30px}
+  .card p{margin:0;color:var(--muted);font-size:15px}
+  .dl{display:flex;flex-direction:column;gap:10px}
+  .dl a{display:flex;justify-content:space-between;gap:12px;align-items:center;text-decoration:none;color:var(--text);background:rgba(8,9,20,.6);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+  .dl a:hover{border-color:var(--cyan)}
+  .dl small{color:var(--muted)}
+  .best{background:var(--glass);border:1px solid var(--violet);border-radius:20px;padding:22px;margin-bottom:22px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;box-shadow:0 0 40px rgba(139,92,246,.2)}
+  .best small{color:var(--muted)}
+  ol{padding-left:20px;color:var(--muted)} ol li{margin:6px 0} ol b{color:var(--text)}
+  code{background:rgba(255,255,255,.08);border-radius:6px;padding:1px 6px;font-size:14px}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:24px 0 40px;color:var(--muted);font-size:14px}
+  .shots{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:16px}
+  .shots figure{margin:0;flex:0 1 260px}
+  .shots figure.wide{flex-basis:540px}
+  .shots a{display:block;border:1px solid var(--line);border-radius:16px;overflow:hidden;line-height:0}
+  .shots a:hover{border-color:var(--cyan)}
+  .shots img{width:100%;height:auto}
+  .shots figcaption{color:var(--muted);font-size:14px;margin-top:8px;text-align:center}
+  @media(max-width:760px){.hero{grid-template-columns:1fr;text-align:center;padding-top:24px}.hero img{order:-1;width:240px}.btns{justify-content:center}nav{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="logo.png" alt="">
+    <div class="brand">Denn's<span>Erinnerung</span></div>
+    <nav><a href="#bilder">Bilder</a><a href="#funktionen">Funktionen</a><a href="#download">Download</a><a href="#installieren">Installieren</a><a href="https://github.com/Cooper81/Denn-s-Erinnerung">GitHub</a></nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <div class="pill">EREIGNISSE · NACHHAKEN · KALENDER</div>
+      <h1>Erinnert dich so lange, <span class="grad">bis du bestätigst</span>.</h1>
+      <p class="lead">Eine Erinnerungs-App für Android: feste Zeiten, gewählte Wochentage und Regeln, die auf deinen Kalender achten.</p>
+      <p class="lead"><strong>Keine Werbung. Kein Konto. Kein Tracking.</strong> Deine Einträge bleiben auf deinem Gerät.</p>
+      <div class="btns">
+        <a class="btn" id="heroBtn" href="#download">Herunterladen</a>
+        <a class="btn ghost" href="https://github.com/Cooper81/Denn-s-Erinnerung">Quellcode</a>
+      </div>
+    </div>
+    <img src="logo.png" alt="Logo von Denn's Erinnerung">
+  </div>
+
+  <section id="bilder">
+    <h2><img class="ic" src="icons/bilder.png" alt="">So sieht es aus</h2>
+    <p class="sub">Bilder mit erfundenen Beispieldaten.</p>
+    <div class="shots">
+      <figure><a href="screenshots/startseite.png"><img src="screenshots/startseite.png" alt="Startseite mit Heute, Demnächst und Erledigt" loading="lazy"></a><figcaption>Startseite</figcaption></figure>
+      <figure><a href="screenshots/eingabe.png"><img src="screenshots/eingabe.png" alt="Neues Ereignis mit Wochentagen" loading="lazy"></a><figcaption>Neues Ereignis</figcaption></figure>
+      <figure><a href="screenshots/liste.png"><img src="screenshots/liste.png" alt="Liste der Erinnerungen von heute" loading="lazy"></a><figcaption>Heute</figcaption></figure>
+      <figure><a href="screenshots/kalender-regel.png"><img src="screenshots/kalender-regel.png" alt="Kalender-Regel für das Wort Urlaub" loading="lazy"></a><figcaption>Kalender-Regel</figcaption></figure>
+      <figure><a href="screenshots/einstellungen.png"><img src="screenshots/einstellungen.png" alt="Einstellungen" loading="lazy"></a><figcaption>Einstellungen</figcaption></figure>
+      <figure class="wide"><a href="screenshots/benachrichtigung.png"><img src="screenshots/benachrichtigung.png" alt="Benachrichtigung mit drei Knöpfen" loading="lazy"></a><figcaption>Benachrichtigung</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="funktionen">
+    <h2><img class="ic" src="icons/funktionen.png" alt="">Funktionen</h2>
+    <p class="sub">Alles, damit nichts vergessen wird.</p>
+    <div class="grid">
+      <div class="card"><h3><img class="ic" src="icons/neu.png" alt="">Ereignisse</h3><p>Beliebig viele, mit Name, Notiz und Uhrzeit: einmalig, täglich, wöchentlich oder monatlich.</p></div>
+      <div class="card"><h3><img class="ic" src="icons/multiview.png" alt="">Tage in der Woche</h3><p>Wähle für wöchentliche Erinnerungen genau die Tage aus, von Montag bis Sonntag.</p></div>
+      <div class="card"><h3><img class="ic" src="icons/leicht.png" alt="">Nachhaken</h3><p>Erneut erinnern, bis du bestätigst oder so oft du willst, im Abstand deiner Wahl.</p></div>
+      <div class="card"><h3><img class="ic" src="icons/dpad.png" alt="">Drei Knöpfe</h3><p>Bestätigen, 30 Min. später oder 5 Min. später, direkt in der Benachrichtigung.</p></div>
+      <div class="card"><h3><img class="ic" src="icons/aufnahmen.png" alt="">Auch auf der Uhr</h3><p>Die drei Knöpfe erscheinen auch auf der Smartwatch, zum Beispiel auf der Galaxy Watch.</p></div>
+      <div class="card"><h3><img class="ic" src="icons/guide.png" alt="">Kalender-Regeln</h3><p>Steht ein Wort im Kalender, zum Beispiel „Urlaub“, pausieren die Erinnerungen, oder du wirst an den Termin erinnert.</p></div>
+      <div class="card"><h3><img class="ic" src="icons/downloads.png" alt="">Automatisches Update</h3><p>Die App meldet neue Versionen, prüft die Datei und installiert sie nach deiner Bestätigung.</p></div>
+      <div class="card"><h3><img class="ic" src="icons/sprache.png" alt="">Deutsch und Englisch</h3><p>Sprache, 24 Stunden oder AM/PM, Ton, Vibration und Klingelton wählbar.</p></div>
+      <div class="card"><h3><img class="ic" src="icons/sperre.png" alt="">Privat</h3><p>Alles bleibt auf dem Gerät. Der Kalender wird nur gelesen.</p></div>
+    </div>
+  </section>
+
+  <section id="download">
+    <h2><img class="ic" src="icons/download.png" alt="">Download</h2>
+    <p class="sub" id="ver">Aktuelle Version von GitHub.</p>
+    <div class="best">
+      <small>Für fast alle heutigen Android-Handys</small>
+      <a class="btn" id="bestLink" href="https://github.com/Cooper81/Denn-s-Erinnerung/releases/latest">Für Android herunterladen</a>
+    </div>
+    <p class="sub">Weitere Downloads</p>
+    <div class="dl">
+      <a id="oldLink" href="https://github.com/Cooper81/Denn-s-Erinnerung/releases/latest"><span>Android 32 Bit<br><small>Ältere Geräte</small></span><span>APK</span></a>
+    </div>
+    <p class="sub" style="margin-top:14px">Prüfsummen stehen in <code>SHA256SUMS.txt</code> im Release.</p>
+  </section>
+
+  <section id="installieren">
+    <h2><img class="ic" src="icons/handy.png" alt="">Auf dem Handy installieren</h2>
+    <p class="sub">Die App kommt nicht aus dem Play Store, du installierst die APK selbst.</p>
+    <ol>
+      <li>Öffne diese Seite auf dem Handy und tippe auf <b>Für Android herunterladen</b>.</li>
+      <li>Öffne die geladene Datei und erlaube die Installation aus unbekannter Quelle.</li>
+      <li>In der App <b>Benachrichtigungen erlauben</b>.</li>
+      <li>Die <b>Ausnahme von der Akku-Optimierung</b> bestätigen, sonst kommen Erinnerungen verspätet. Bei Samsung zusätzlich: App-Info → Akku → <b>Nicht eingeschränkt</b>.</li>
+      <li>Für Kalender-Regeln den Zugriff auf den Kalender erlauben.</li>
+    </ol>
+  </section>
+
+  <section id="hinweis">
+    <h2><img class="ic" src="icons/hinweis.png" alt="">Gut zu wissen</h2>
+    <p class="sub">Die App braucht kein Konto und schickt keine Daten weg. Ins Internet geht sie nur, um bei GitHub nach neuen Versionen zu fragen und sie zu laden. Verlass dich bei lebenswichtigen Dingen, etwa Medikamenten, nicht allein auf eine App: Akkusparfunktionen des Geräts können Erinnerungen verzögern.</p>
+  </section>
+
+  <footer>
+    Copyright (c) 2026 Cooper81 · <a href="https://github.com/Cooper81/Denn-s-Erinnerung">Quellcode auf GitHub</a> · <a href="https://github.com/Cooper81/Denn-s-Erinnerung/issues">Fehler melden</a>
+  </footer>
+</div>
+<script>
+  // Setzt die Knöpfe direkt auf die Dateien der neuesten Version.
+  fetch('https://api.github.com/repos/Cooper81/Denn-s-Erinnerung/releases/latest')
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (rel) {
+      if (!rel || !rel.assets) return;
+      var version = rel.tag_name.replace(/^v/, '');
+      document.getElementById('ver').textContent = 'Aktuelle Version: ' + version;
+      function set(id, suffix) {
+        var hit = rel.assets.find(function (x) { return x.name.endsWith(suffix); });
+        if (hit) document.getElementById(id).href = hit.browser_download_url;
+      }
+      set('bestLink', '-arm64-v8a.apk');
+      set('oldLink', '-armeabi-v7a.apk');
+      document.getElementById('heroBtn').textContent = 'Version ' + version + ' herunterladen';
+    })
+    .catch(function () {});
+</script>
+</body>
+</html>

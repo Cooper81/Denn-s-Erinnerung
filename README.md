@@ -10,7 +10,7 @@ Eine Erinnerungs-App für Android mit Nachhaken und Kalender-Regeln.
 
 [![Neueste Version](https://img.shields.io/github/v/release/Cooper81/Denn-s-Erinnerung?style=flat-square&label=Version&color=818CF8)](https://github.com/Cooper81/Denn-s-Erinnerung/releases/latest)
 
-**[Download](https://github.com/Cooper81/Denn-s-Erinnerung/releases/latest)** · [Was ist neu?](CHANGELOG.md) · [Fehler melden](https://github.com/Cooper81/Denn-s-Erinnerung/issues)
+**[Zur Homepage](https://cooper81.github.io/Denn-s-Erinnerung/)** · [Download](https://github.com/Cooper81/Denn-s-Erinnerung/releases/latest) · [Was ist neu?](CHANGELOG.md) · [Fehler melden](https://github.com/Cooper81/Denn-s-Erinnerung/issues)
 
 </div>
 

@@ -89,7 +89,14 @@ void main() {
     expect(find.text('Bitte gib einen Namen ein.'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, 'Stempeln');
-    await tapText('Täglich');
+    await tapText('Wöchentlich');
+    // Für das Bild zwei weitere Tage wählen.
+    if (Platform.environment['SHOTS'] == '1') {
+      await tapText('Mo');
+      await tapText('Fr');
+    }
+    await tester.drag(find.byType(ListView), const Offset(0, 800));
+    await tester.pumpAndSettle();
     await shot(tester, key, 'eingabe');
     await tapText('Speichern');
 
