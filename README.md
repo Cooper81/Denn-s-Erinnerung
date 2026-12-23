@@ -34,7 +34,7 @@ Bilder mit erfundenen Beispieldaten.
 ## Funktionen
 
 - **Ereignisse** mit Name, Notiz, Datum und Uhrzeit, beliebig viele
-- **Einmalig, täglich, wöchentlich oder monatlich**
+- **Einmalig, täglich, wöchentlich (an frei gewählten Wochentagen) oder monatlich**
 - **Nachhaken:** erneut erinnern, bis du bestätigst oder so oft, wie du willst, im Abstand deiner Wahl
 - **Drei Knöpfe** in der Benachrichtigung: Bestätigen, 30 Min. später, 5 Min. später
 - **Kalender-Regeln:** Steht ein Wort im Kalender (zum Beispiel „Urlaub“), pausieren die Erinnerungen, oder du wirst an den Termin erinnert

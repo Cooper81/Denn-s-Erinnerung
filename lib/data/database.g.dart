@@ -67,6 +67,18 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
         type: DriftSqlType.int,
         requiredDuringInsert: true,
       ).withConverter<Repeat>($EventsTable.$converterrepeat);
+  static const VerificationMeta _weekdaysMeta = const VerificationMeta(
+    'weekdays',
+  );
+  @override
+  late final GeneratedColumn<int> weekdays = GeneratedColumn<int>(
+    'weekdays',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _enabledMeta = const VerificationMeta(
     'enabled',
   );
@@ -113,6 +125,7 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
     day,
     minute,
     repeat,
+    weekdays,
     enabled,
     nagMinutes,
     nagCount,
@@ -161,6 +174,12 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
       );
     } else if (isInserting) {
       context.missing(_minuteMeta);
+    }
+    if (data.containsKey('weekdays')) {
+      context.handle(
+        _weekdaysMeta,
+        weekdays.isAcceptableOrUnknown(data['weekdays']!, _weekdaysMeta),
+      );
     }
     if (data.containsKey('enabled')) {
       context.handle(
@@ -215,6 +234,10 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
           data['${effectivePrefix}repeat'],
         )!,
       ),
+      weekdays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}weekdays'],
+      )!,
       enabled: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}enabled'],
@@ -250,6 +273,9 @@ class Event extends DataClass implements Insertable<Event> {
   /// Uhrzeit in Minuten seit Mitternacht.
   final int minute;
   final Repeat repeat;
+
+  /// Wochentage bei wöchentlich, siehe [occurrenceOn].
+  final int weekdays;
   final bool enabled;
 
   /// Erneutes Erinnern: Abstand in Minuten.
@@ -264,6 +290,7 @@ class Event extends DataClass implements Insertable<Event> {
     required this.day,
     required this.minute,
     required this.repeat,
+    required this.weekdays,
     required this.enabled,
     required this.nagMinutes,
     this.nagCount,
@@ -281,6 +308,7 @@ class Event extends DataClass implements Insertable<Event> {
         $EventsTable.$converterrepeat.toSql(repeat),
       );
     }
+    map['weekdays'] = Variable<int>(weekdays);
     map['enabled'] = Variable<bool>(enabled);
     map['nag_minutes'] = Variable<int>(nagMinutes);
     if (!nullToAbsent || nagCount != null) {
@@ -297,6 +325,7 @@ class Event extends DataClass implements Insertable<Event> {
       day: Value(day),
       minute: Value(minute),
       repeat: Value(repeat),
+      weekdays: Value(weekdays),
       enabled: Value(enabled),
       nagMinutes: Value(nagMinutes),
       nagCount: nagCount == null && nullToAbsent
@@ -319,6 +348,7 @@ class Event extends DataClass implements Insertable<Event> {
       repeat: $EventsTable.$converterrepeat.fromJson(
         serializer.fromJson<int>(json['repeat']),
       ),
+      weekdays: serializer.fromJson<int>(json['weekdays']),
       enabled: serializer.fromJson<bool>(json['enabled']),
       nagMinutes: serializer.fromJson<int>(json['nagMinutes']),
       nagCount: serializer.fromJson<int?>(json['nagCount']),
@@ -336,6 +366,7 @@ class Event extends DataClass implements Insertable<Event> {
       'repeat': serializer.toJson<int>(
         $EventsTable.$converterrepeat.toJson(repeat),
       ),
+      'weekdays': serializer.toJson<int>(weekdays),
       'enabled': serializer.toJson<bool>(enabled),
       'nagMinutes': serializer.toJson<int>(nagMinutes),
       'nagCount': serializer.toJson<int?>(nagCount),
@@ -349,6 +380,7 @@ class Event extends DataClass implements Insertable<Event> {
     int? day,
     int? minute,
     Repeat? repeat,
+    int? weekdays,
     bool? enabled,
     int? nagMinutes,
     Value<int?> nagCount = const Value.absent(),
@@ -359,6 +391,7 @@ class Event extends DataClass implements Insertable<Event> {
     day: day ?? this.day,
     minute: minute ?? this.minute,
     repeat: repeat ?? this.repeat,
+    weekdays: weekdays ?? this.weekdays,
     enabled: enabled ?? this.enabled,
     nagMinutes: nagMinutes ?? this.nagMinutes,
     nagCount: nagCount.present ? nagCount.value : this.nagCount,
@@ -371,6 +404,7 @@ class Event extends DataClass implements Insertable<Event> {
       day: data.day.present ? data.day.value : this.day,
       minute: data.minute.present ? data.minute.value : this.minute,
       repeat: data.repeat.present ? data.repeat.value : this.repeat,
+      weekdays: data.weekdays.present ? data.weekdays.value : this.weekdays,
       enabled: data.enabled.present ? data.enabled.value : this.enabled,
       nagMinutes: data.nagMinutes.present
           ? data.nagMinutes.value
@@ -388,6 +422,7 @@ class Event extends DataClass implements Insertable<Event> {
           ..write('day: $day, ')
           ..write('minute: $minute, ')
           ..write('repeat: $repeat, ')
+          ..write('weekdays: $weekdays, ')
           ..write('enabled: $enabled, ')
           ..write('nagMinutes: $nagMinutes, ')
           ..write('nagCount: $nagCount')
@@ -403,6 +438,7 @@ class Event extends DataClass implements Insertable<Event> {
     day,
     minute,
     repeat,
+    weekdays,
     enabled,
     nagMinutes,
     nagCount,
@@ -417,6 +453,7 @@ class Event extends DataClass implements Insertable<Event> {
           other.day == this.day &&
           other.minute == this.minute &&
           other.repeat == this.repeat &&
+          other.weekdays == this.weekdays &&
           other.enabled == this.enabled &&
           other.nagMinutes == this.nagMinutes &&
           other.nagCount == this.nagCount);
@@ -429,6 +466,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
   final Value<int> day;
   final Value<int> minute;
   final Value<Repeat> repeat;
+  final Value<int> weekdays;
   final Value<bool> enabled;
   final Value<int> nagMinutes;
   final Value<int?> nagCount;
@@ -439,6 +477,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
     this.day = const Value.absent(),
     this.minute = const Value.absent(),
     this.repeat = const Value.absent(),
+    this.weekdays = const Value.absent(),
     this.enabled = const Value.absent(),
     this.nagMinutes = const Value.absent(),
     this.nagCount = const Value.absent(),
@@ -450,6 +489,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
     required int day,
     required int minute,
     required Repeat repeat,
+    this.weekdays = const Value.absent(),
     this.enabled = const Value.absent(),
     this.nagMinutes = const Value.absent(),
     this.nagCount = const Value.absent(),
@@ -464,6 +504,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
     Expression<int>? day,
     Expression<int>? minute,
     Expression<int>? repeat,
+    Expression<int>? weekdays,
     Expression<bool>? enabled,
     Expression<int>? nagMinutes,
     Expression<int>? nagCount,
@@ -475,6 +516,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
       if (day != null) 'day': day,
       if (minute != null) 'minute': minute,
       if (repeat != null) 'repeat': repeat,
+      if (weekdays != null) 'weekdays': weekdays,
       if (enabled != null) 'enabled': enabled,
       if (nagMinutes != null) 'nag_minutes': nagMinutes,
       if (nagCount != null) 'nag_count': nagCount,
@@ -488,6 +530,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
     Value<int>? day,
     Value<int>? minute,
     Value<Repeat>? repeat,
+    Value<int>? weekdays,
     Value<bool>? enabled,
     Value<int>? nagMinutes,
     Value<int?>? nagCount,
@@ -499,6 +542,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
       day: day ?? this.day,
       minute: minute ?? this.minute,
       repeat: repeat ?? this.repeat,
+      weekdays: weekdays ?? this.weekdays,
       enabled: enabled ?? this.enabled,
       nagMinutes: nagMinutes ?? this.nagMinutes,
       nagCount: nagCount ?? this.nagCount,
@@ -528,6 +572,9 @@ class EventsCompanion extends UpdateCompanion<Event> {
         $EventsTable.$converterrepeat.toSql(repeat.value),
       );
     }
+    if (weekdays.present) {
+      map['weekdays'] = Variable<int>(weekdays.value);
+    }
     if (enabled.present) {
       map['enabled'] = Variable<bool>(enabled.value);
     }
@@ -549,6 +596,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
           ..write('day: $day, ')
           ..write('minute: $minute, ')
           ..write('repeat: $repeat, ')
+          ..write('weekdays: $weekdays, ')
           ..write('enabled: $enabled, ')
           ..write('nagMinutes: $nagMinutes, ')
           ..write('nagCount: $nagCount')
@@ -1883,6 +1931,7 @@ typedef $$EventsTableCreateCompanionBuilder = EventsCompanion Function({
   required int day,
   required int minute,
   required Repeat repeat,
+  Value<int> weekdays,
   Value<bool> enabled,
   Value<int> nagMinutes,
   Value<int?> nagCount,
@@ -1894,6 +1943,7 @@ typedef $$EventsTableUpdateCompanionBuilder = EventsCompanion Function({
   Value<int> day,
   Value<int> minute,
   Value<Repeat> repeat,
+  Value<int> weekdays,
   Value<bool> enabled,
   Value<int> nagMinutes,
   Value<int?> nagCount,
@@ -1961,6 +2011,11 @@ class $$EventsTableFilterComposer
         column: $table.repeat,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
+
+  ColumnFilters<int> get weekdays => $composableBuilder(
+    column: $table.weekdays,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get enabled => $composableBuilder(
     column: $table.enabled,
@@ -2042,6 +2097,11 @@ class $$EventsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get weekdays => $composableBuilder(
+    column: $table.weekdays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get enabled => $composableBuilder(
     column: $table.enabled,
     builder: (column) => ColumnOrderings(column),
@@ -2084,6 +2144,9 @@ class $$EventsTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<Repeat, int> get repeat =>
       $composableBuilder(column: $table.repeat, builder: (column) => column);
+
+  GeneratedColumn<int> get weekdays =>
+      $composableBuilder(column: $table.weekdays, builder: (column) => column);
 
   GeneratedColumn<bool> get enabled =>
       $composableBuilder(column: $table.enabled, builder: (column) => column);
@@ -2156,6 +2219,7 @@ class $$EventsTableTableManager
                 Value<int> day = const Value.absent(),
                 Value<int> minute = const Value.absent(),
                 Value<Repeat> repeat = const Value.absent(),
+                Value<int> weekdays = const Value.absent(),
                 Value<bool> enabled = const Value.absent(),
                 Value<int> nagMinutes = const Value.absent(),
                 Value<int?> nagCount = const Value.absent(),
@@ -2166,6 +2230,7 @@ class $$EventsTableTableManager
                 day: day,
                 minute: minute,
                 repeat: repeat,
+                weekdays: weekdays,
                 enabled: enabled,
                 nagMinutes: nagMinutes,
                 nagCount: nagCount,
@@ -2178,6 +2243,7 @@ class $$EventsTableTableManager
                 required int day,
                 required int minute,
                 required Repeat repeat,
+                Value<int> weekdays = const Value.absent(),
                 Value<bool> enabled = const Value.absent(),
                 Value<int> nagMinutes = const Value.absent(),
                 Value<int?> nagCount = const Value.absent(),
@@ -2188,6 +2254,7 @@ class $$EventsTableTableManager
                 day: day,
                 minute: minute,
                 repeat: repeat,
+                weekdays: weekdays,
                 enabled: enabled,
                 nagMinutes: nagMinutes,
                 nagCount: nagCount,

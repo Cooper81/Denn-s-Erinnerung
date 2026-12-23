@@ -32,4 +32,15 @@ void main() {
     expect(next(DateTime(2027, 4, 1)), DateTime(2027, 4, 30, 8));
     expect(next(DateTime(2028, 2, 1)), DateTime(2028, 2, 29, 8));
   });
+
+  test('mehrere Wochentage', () {
+    // Start am Mittwoch, dem 23. Dezember 2026; Montag und Freitag gewählt.
+    final start = DateTime(2026, 12, 23, 8);
+    final days = weekdayBit(DateTime.monday) | weekdayBit(DateTime.friday);
+    DateTime? next(DateTime from) =>
+        nextOccurrence(start, Repeat.weekly, from, days);
+    expect(next(start), DateTime(2026, 12, 25, 8));
+    expect(next(DateTime(2026, 12, 26)), DateTime(2026, 12, 28, 8));
+    expect(occurrenceOn(start, Repeat.weekly, start, days), isNull);
+  });
 }

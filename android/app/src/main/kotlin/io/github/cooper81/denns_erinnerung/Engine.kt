@@ -18,8 +18,11 @@ data class Rule(
     val nagMinutes: Int = 5,
     /** Wie oft. `null` heißt: bis zur Bestätigung, 0 heißt: aus. */
     val nagCount: Int? = null,
+    /** Bei wöchentlich: Bit 0 Montag bis Bit 6 Sonntag, 0 heißt Tag von [day]. */
+    val weekdays: Int = 0,
 ) {
-    val signature get() = "$day/$minute/$repeat"
+    // Ohne Wochentage wie bisher, damit Offenes ein Update übersteht.
+    val signature get() = "$day/$minute/$repeat" + if (weekdays == 0) "" else "/$weekdays"
 
     fun skips(day: Int) = day in done || day in paused
 }
@@ -63,7 +66,12 @@ class Engine(private val zone: TimeZone = TimeZone.getDefault()) {
         return when (rule.repeat) {
             0 -> day == rule.day
             1 -> true
-            2 -> c.get(Calendar.DAY_OF_WEEK) == first.get(Calendar.DAY_OF_WEEK)
+            2 -> if (rule.weekdays == 0) {
+                c.get(Calendar.DAY_OF_WEEK) == first.get(Calendar.DAY_OF_WEEK)
+            } else {
+                // Calendar zählt ab Sonntag = 1.
+                rule.weekdays and (1 shl (c.get(Calendar.DAY_OF_WEEK) + 5) % 7) != 0
+            }
             else -> c.get(Calendar.DAY_OF_MONTH) ==
                 minOf(rule.day % 100, c.getActualMaximum(Calendar.DAY_OF_MONTH))
         }

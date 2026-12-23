@@ -9,6 +9,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
+import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
 import android.widget.RemoteViews
@@ -103,6 +104,7 @@ object Reminders {
                 ints(e.optJSONArray("paused")),
                 e.optInt("nagMinutes", 5),
                 if (e.has("nagCount")) e.getInt("nagCount") else null,
+                e.optInt("weekdays", 0),
             )
         }
     }
@@ -309,7 +311,7 @@ object Reminders {
             .setColor(0xFF22D3EE.toInt())
             // Titel und Text auch ohne eigene Gestaltung, etwa für eine Uhr.
             .setContentTitle(title)
-            .setContentText(rule.name)
+            .setContentText(text.replace('\n', ' '))
             .setStyle(Notification.DecoratedCustomViewStyle())
             // Ohne „jetzt“ neben dem App-Namen, die Uhrzeit steht im Titel.
             .setShowWhen(false)
@@ -320,6 +322,23 @@ object Reminders {
             .setCategory(Notification.CATEGORY_REMINDER)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setAutoCancel(false)
+            // Eine Uhr zeigt die eigene Gestaltung nicht und bekommt darum
+            // dieselben drei Knöpfe als gewöhnliche Aktionen. Auf dem Handy
+            // erscheinen diese nicht zusätzlich.
+            .extend(
+                Notification.WearableExtender().apply {
+                    fun action(label: String, action: String, minutes: Int) = addAction(
+                        Notification.Action.Builder(
+                            Icon.createWithResource(context, R.drawable.ic_stat_reminder),
+                            label,
+                            broadcast(context, action, rule.id, day, minutes),
+                        ).build(),
+                    )
+                    action(texts.optString("confirm", "Bestätigen"), CONFIRM, 0)
+                    action(texts.optString("later", "30 Min. später"), SNOOZE, 30)
+                    action(texts.optString("five", "5 Min. später"), SNOOZE, 5)
+                },
+            )
         // Vorher entfernen, damit sich eine wiederholte Meldung erneut hören lässt.
         manager.cancel(rule.id)
         manager.notify(rule.id, builder.build())

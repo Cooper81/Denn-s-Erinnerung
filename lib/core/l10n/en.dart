@@ -40,6 +40,7 @@ const english = <String, String>{
   'Name': 'Name',
   'Notiz (freiwillig)': 'Note (optional)',
   'Wiederholung': 'Repeat',
+  'Tage in der Woche': 'Days of the week',
   'Eingeschaltet': 'Enabled',
   'Speichern': 'Save',
   '{0} offen': '{0} open',

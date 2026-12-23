@@ -51,7 +51,7 @@ List<AgendaItem> todayItems(
   final done = {for (final c in completions) (c.eventId, c.day)};
   final items = <AgendaItem>[];
   for (final event in events.where((e) => e.enabled)) {
-    var time = occurrenceOn(event.start, event.repeat, now);
+    var time = occurrenceOn(event.start, event.repeat, now, event.weekdays);
     if (time == null &&
         event.repeat == Repeat.once &&
         event.day < dayKey(now)) {
@@ -76,7 +76,12 @@ List<AgendaItem> upcomingItems(
   final tomorrow = DateTime(now.year, now.month, now.day + 1);
   final items = <AgendaItem>[];
   for (final event in events.where((e) => e.enabled)) {
-    var time = nextOccurrence(event.start, event.repeat, tomorrow);
+    var time = nextOccurrence(
+      event.start,
+      event.repeat,
+      tomorrow,
+      event.weekdays,
+    );
     // Ein heute pausiertes einmaliges Ereignis hat keinen nächsten Termin und
     // bliebe sonst in keiner Liste sichtbar.
     final pausedToday = pauseReason(pauses, event.id, dayKey(now));
@@ -93,6 +98,7 @@ List<AgendaItem> upcomingItems(
         event.start,
         event.repeat,
         DateTime(time.year, time.month, time.day + 1),
+        event.weekdays,
       );
     }
     if (time != null) {

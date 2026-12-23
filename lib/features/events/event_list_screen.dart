@@ -58,7 +58,7 @@ class EventListScreen extends ConsumerWidget {
             _EventCard(
               event: item.event,
               when: '${dayText(item.time, now: now)}, ${timeText(item.time)}',
-              info: '${repeatText(item.event.repeat)}$overdue',
+              info: '${eventRepeatText(item.event)}$overdue',
               infoColor: item.overdue ? AppColors.warning : null,
               // Bestätigen geht erst, wenn die Erinnerung fällig ist.
               action: !item.overdue
@@ -82,7 +82,7 @@ class EventListScreen extends ConsumerWidget {
               event: item.event,
               when: '${dayText(item.time, now: now)}, ${timeText(item.time)}',
               info: item.pausedBy == null
-                  ? repeatText(item.event.repeat)
+                  ? eventRepeatText(item.event)
                   : paused(item.pausedBy!),
               infoColor: item.pausedBy == null ? null : AppColors.warning,
             ),
@@ -94,7 +94,7 @@ class EventListScreen extends ConsumerWidget {
             _EventCard(
               event: event,
               when: timeText(event.start),
-              info: '${repeatText(event.repeat)} · ${tr('Ausgeschaltet')}',
+              info: '${eventRepeatText(event)} · ${tr('Ausgeschaltet')}',
             ),
           );
         }

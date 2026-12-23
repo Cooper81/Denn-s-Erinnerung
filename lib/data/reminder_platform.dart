@@ -177,6 +177,7 @@ String buildPlan(
           'day': e.day,
           'minute': e.minute,
           'repeat': e.repeat.index,
+          'weekdays': e.weekdays,
           'nagMinutes': e.nagMinutes,
           // Fehlt: bis zur Bestätigung.
           'nagCount': ?e.nagCount,

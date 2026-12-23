@@ -18,6 +18,9 @@ class Events extends Table {
   /// Uhrzeit in Minuten seit Mitternacht.
   IntColumn get minute => integer()();
   IntColumn get repeat => intEnum<Repeat>()();
+
+  /// Wochentage bei wöchentlich, siehe [occurrenceOn].
+  IntColumn get weekdays => integer().withDefault(const Constant(0))();
   BoolColumn get enabled => boolean().withDefault(const Constant(true))();
 
   /// Erneutes Erinnern: Abstand in Minuten.
@@ -101,13 +104,14 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'erinnerung'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (migrator, from, to) async {
       if (from < 2) await migrator.createTable(calendarRules);
       if (from < 3) await migrator.createTable(settings);
+      if (from < 4) await migrator.addColumn(events, events.weekdays);
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );

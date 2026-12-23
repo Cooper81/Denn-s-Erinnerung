@@ -62,6 +62,7 @@ void main() {
       day: 20261223,
       minute: 480,
       repeat: Repeat.daily,
+      weekdays: 0,
       enabled: true,
       nagMinutes: 5,
     );

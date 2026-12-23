@@ -27,6 +27,14 @@ class EngineTest {
     }
 
     @Test
+    fun nurAnDenGewaehltenWochentagen() {
+        // Der 23. Dezember 2026 ist ein Mittwoch; gewählt sind Montag und Freitag.
+        val rules = listOf(rule(2).copy(weekdays = 1 or 16))
+        val result = engine.tick(rules, emptyMap(), at(2026, 12, 23, 9))
+        assertEquals(at(2026, 12, 25, 8), result.nextAlarm)
+    }
+
+    @Test
     fun haktNachBisZurBestaetigung() {
         assertEquals(
             listOf(true, false, true, true, true),

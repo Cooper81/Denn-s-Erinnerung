@@ -41,6 +41,9 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
   late Repeat _repeat = widget.event?.repeat ?? Repeat.once;
   late bool _enabled = widget.event?.enabled ?? true;
 
+  /// Die gewählten Wochentage, nur bei wöchentlich.
+  late int _weekdays = widget.event?.weekdays ?? 0;
+
   /// Neue Ereignisse bekommen die Vorgabe aus den Einstellungen.
   late final _nag = () {
     final event = widget.event;
@@ -62,6 +65,43 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
     _note.dispose();
     _nag.dispose();
     super.dispose();
+  }
+
+  void _setRepeat(Repeat repeat) => setState(() {
+    _repeat = repeat;
+    if (repeat == Repeat.weekly && _weekdays == 0) {
+      _weekdays = weekdayBit(_start.weekday);
+    }
+  });
+
+  void _toggleWeekday(int day) => setState(() {
+    final changed = _weekdays ^ weekdayBit(day);
+    // Ein Tag bleibt immer gewählt.
+    if (changed != 0) _weekdays = changed;
+  });
+
+  /// Der erste Tag, ab dem die Wochentage gelten: heute, wenn die Uhrzeit noch
+  /// kommt, sonst morgen. Unverändertes behält seinen Beginn, damit Offenes
+  /// nicht verschwindet.
+  int _weeklyStart() {
+    final event = widget.event;
+    if (event != null &&
+        event.repeat == Repeat.weekly &&
+        event.weekdays == _weekdays &&
+        event.minute == _start.hour * 60 + _start.minute) {
+      return event.day;
+    }
+    final now = DateTime.now();
+    final today = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      _start.hour,
+      _start.minute,
+    );
+    return dayKey(
+      today.isAfter(now) ? today : DateTime(now.year, now.month, now.day + 1),
+    );
   }
 
   Future<void> _pickDate() async {
@@ -121,7 +161,10 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
             id: id == null ? const Value.absent() : Value(id),
             name: Value(name),
             note: Value(_note.text.trim()),
-            day: Value(dayKey(_start)),
+            day: Value(
+              _repeat == Repeat.weekly ? _weeklyStart() : dayKey(_start),
+            ),
+            weekdays: Value(_repeat == Repeat.weekly ? _weekdays : 0),
             minute: Value(_start.hour * 60 + _start.minute),
             repeat: Value(_repeat),
             enabled: Value(_enabled),
@@ -176,11 +219,31 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
             decoration: InputDecoration(labelText: tr('Notiz (freiwillig)')),
           ),
           const SizedBox(height: 16),
-          AppButton(
-            label: date,
-            icon: Icons.event_rounded,
-            onPressed: _pickDate,
-          ),
+          // Wöchentlich zählen die Wochentage statt eines Datums.
+          if (_repeat == Repeat.weekly) ...[
+            Text(
+              tr('Tage in der Woche'),
+              style: const TextStyle(color: AppColors.textMuted),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (var day = 1; day <= 7; day++)
+                  AppChip(
+                    label: weekdayText(day),
+                    selected: _weekdays & weekdayBit(day) != 0,
+                    onPressed: () => _toggleWeekday(day),
+                  ),
+              ],
+            ),
+          ] else
+            AppButton(
+              label: date,
+              icon: Icons.event_rounded,
+              onPressed: _pickDate,
+            ),
           const SizedBox(height: 10),
           AppButton(
             label: timeText(_start),
@@ -201,7 +264,7 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
                 AppChip(
                   label: repeatText(repeat),
                   selected: repeat == _repeat,
-                  onPressed: () => setState(() => _repeat = repeat),
+                  onPressed: () => _setRepeat(repeat),
                 ),
             ],
           ),
