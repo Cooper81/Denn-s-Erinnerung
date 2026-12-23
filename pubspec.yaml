@@ -1,0 +1,48 @@
+name: denns_erinnerung
+description: "Erinnerungen mit Nachhaken und Kalender-Regeln."
+publish_to: 'none'
+# Bei Releases ersetzt der Git-Tag diese Version.
+version: 1.0.0+10000
+
+environment:
+  sdk: ^3.14.0
+  flutter: ^3.50.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  drift: ^2.36.0
+  drift_flutter: ^0.3.1
+  intl: ^0.20.3
+  material_ui: ^1.13.0
+  dio: ^5.11.1
+  crypto: ^3.0.8
+  package_info_plus: ^10.2.2
+  path: ^1.9.1
+  path_provider: ^2.1.6
+  pub_semver: ^2.2.0
+  open_filex: ^5.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  build_runner: ^2.17.1
+  drift_dev: ^2.36.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/branding/logo.png
+
+flutter_launcher_icons:
+  image_path: assets/branding/icon_1024.png
+  android: true
+  ios: false
+  min_sdk_android: 24
+  adaptive_icon_background: '#01000B'
+  adaptive_icon_foreground: assets/branding/icon_foreground.png

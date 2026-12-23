@@ -1,0 +1,137 @@
+name: Release
+
+# Tag vX.Y.Z  -> testen, bauen, GitHub-Release veröffentlichen.
+# Manuell     -> testen und bauen; die Dateien liegen nur als Artefakte am Lauf.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: 3.50.3
+
+jobs:
+  build:
+    name: Testen und APKs bauen
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Version bestimmen
+        id: version
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="$(sed -nE 's/^version: *([^+ ]+).*/\1/p' pubspec.yaml)"
+          fi
+          # Minor und Patch bleiben zweistellig, damit der Android-versionCode immer steigt.
+          if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)$ ]]; then
+            echo "::error::Ungültige Version '$version'. Erwartet wird X.Y.Z, zum Beispiel v1.0.0."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "BUILD_NUMBER=$(( BASH_REMATCH[1] * 10000 + BASH_REMATCH[2] * 100 + BASH_REMATCH[3] ))" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze
+      - run: flutter test
+
+      # Android installiert Updates nur, wenn jede Version mit demselben Schlüssel
+      # signiert ist. Ein Release ohne eigenen Schlüssel wird deshalb abgebrochen.
+      - name: Signaturschlüssel einrichten
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [[ -z "$KEYSTORE_BASE64" || -z "$KEYSTORE_PASSWORD" ]]; then
+            if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+              echo "::error::ANDROID_KEYSTORE_BASE64 oder ANDROID_KEYSTORE_PASSWORD fehlt."
+              exit 1
+            fi
+            echo "::warning::Kein Signaturschlüssel hinterlegt: Testbuild mit Debug-Schlüssel."
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/release.p12
+          {
+            echo "storeFile=release.p12"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=denns-erinnerung"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
+          } > android/key.properties
+
+      - name: APKs bauen
+        run: >
+          flutter build apk --release --split-per-abi
+          --target-platform android-arm,android-arm64
+          --build-name "$VERSION" --build-number "$BUILD_NUMBER"
+
+      - name: Dateien benennen
+        run: |
+          mkdir dist
+          for abi in armeabi-v7a arm64-v8a; do
+            cp "build/app/outputs/flutter-apk/app-$abi-release.apk" "dist/denns-erinnerung-$VERSION-android-$abi.apk"
+          done
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    name: GitHub-Release
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: CHANGELOG.md
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Prüfsummen schreiben
+        working-directory: dist
+        run: |
+          sha256sum denns-erinnerung-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      # Erst als Entwurf hochladen: So sieht der In-App-Updater nie ein halbes Release.
+      - name: Release veröffentlichen
+        run: |
+          awk -v v="$VERSION" '/^## /{on=($2==v);next} on' CHANGELOG.md > notes.md
+          if [ -s notes.md ]; then NOTES="--notes-file notes.md"; else NOTES="--generate-notes"; fi
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --draft $NOTES --title "Denn's Erinnerung $VERSION"
+          gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --latest
