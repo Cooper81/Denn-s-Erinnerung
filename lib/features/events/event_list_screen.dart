@@ -136,13 +136,6 @@ class EventListScreen extends ConsumerWidget {
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
                 ),
         ),
-        const SizedBox(height: 12),
-        AppButton(
-          label: tr('Neues Ereignis'),
-          icon: Icons.add_rounded,
-          primary: true,
-          onPressed: () => openEventEditor(context),
-        ),
       ],
     );
   }
